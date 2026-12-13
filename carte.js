@@ -190,6 +190,8 @@ function loadSequentialImages(folderPath, index) {
 }
 
 function updateCarousel() {
+     resetZoom(); // Remet l'image à taille normale lors d'un changement de diapo
+    // ... reste de la fonction inchangé
     if (currentImages.length === 0) {
         carouselImg.src = '';
         carouselImg.alt = 'Aucune image trouvée dans ce dossier';
@@ -214,6 +216,8 @@ function changeSlide(direction) {
 }
 
 function closeModal() {
+     resetZoom(); // Remet l'image à taille normale lors d'un changement de diapo
+    // ... reste de la fonction inchangé
     modal.style.display = 'none';
     carouselImg.src = '';
     document.title = defaultPageTitle;
