@@ -301,3 +301,62 @@ carouselImg.addEventListener('mousemove', function (e) {
     carouselImg.style.transformOrigin = `${xPercent}% ${yPercent}%`;
 });
 
+// --- 7. GESTION TACTILE SUR SMARTPHONE (PINCEMENT 2 DOIGTS + GLISSEMENT 1 DOIGT) ---
+let initialPinchDistance = null;
+let initialZoomOnPinch = 1;
+
+// Calcule la distance entre deux doigts sur l'écran
+function getPinchDistance(touches) {
+    const dx = touches[0].clientX - touches[1].clientX;
+    const dy = touches[0].clientY - touches[1].clientY;
+    return Math.hypot(dx, dy);
+}
+
+// Calcule le point central entre les deux doigts
+function getPinchCenter(touches) {
+    return {
+        clientX: (touches[0].clientX + touches[1].clientX) / 2,
+        clientY: (touches[0].clientY + touches[1].clientY) / 2
+    };
+}
+
+carouselContainer.addEventListener('touchstart', function (e) {
+    if (currentImages.length === 0) return;
+
+    if (e.touches.length === 2) {
+        // Début du pincement à 2 doigts
+        initialPinchDistance = getPinchDistance(e.touches);
+        initialZoomOnPinch = currentZoom;
+    }
+}, { passive: false });
+
+carouselContainer.addEventListener('touchmove', function (e) {
+    if (currentImages.length === 0) return;
+
+    if (e.touches.length === 2 && initialPinchDistance !== null) {
+        // Pincement à 2 doigts pour zoomer / dézoomer
+        e.preventDefault();
+        const currentDistance = getPinchDistance(e.touches);
+        const scaleRatio = currentDistance / initialPinchDistance;
+        
+        currentZoom = Math.max(minZoom, Math.min(maxZoom, initialZoomOnPinch * scaleRatio));
+        const centerPoint = getPinchCenter(e.touches);
+        updateZoomView(centerPoint);
+
+    } else if (e.touches.length === 1 && currentZoom > 1) {
+        // Glissement à 1 doigt pour explorer l'image quand elle est déjà zoomée
+        e.preventDefault();
+        const touch = e.touches[0];
+        const rect = carouselImg.getBoundingClientRect();
+        const xPercent = Math.max(0, Math.min(100, ((touch.clientX - rect.left) / rect.width) * 100));
+        const yPercent = Math.max(0, Math.min(100, ((touch.clientY - rect.top) / rect.height) * 100));
+        carouselImg.style.transformOrigin = `${xPercent}% ${yPercent}%`;
+    }
+}, { passive: false });
+
+carouselContainer.addEventListener('touchend', function (e) {
+    if (e.touches.length < 2) {
+        initialPinchDistance = null;
+    }
+});
+
