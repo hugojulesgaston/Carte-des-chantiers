@@ -235,113 +235,142 @@ document.addEventListener('keydown', (e) => {
     }
 });
 
-// --- 6 & 7. ZOOM UNIVERSEL (SOURIS + TACTILE SMARTPHONE) ---
+// --- 6. ZOOM ET DÉPLACEMENT UNIVERSELS (SOURIS + SMARTPHONE) ---
 const carouselContainer = document.querySelector('.carousel-container');
 const zoomBadge = document.getElementById('zoom-badge');
 
 let currentZoom = 1;
+let translateX = 0;
+let translateY = 0;
 const minZoom = 1;
-const maxZoom = 5;
-const zoomStep = 0.25;
-const clickZoom = 2.5;
+const maxZoom = 7;
 
-let initialPinchDistance = null;
-let initialZoomOnPinch = 1;
-let isPinching = false; // Empêche le clic automatique à la fin d'un pincement
+let isDragging = false;
+let startX = 0;
+let startY = 0;
+let initialPinchDist = null;
+let initialPinchZoom = 1;
+let hasMoved = false;
 
-function resetZoom() {
-    currentZoom = 1;
-    carouselImg.classList.remove('zoomed');
-    carouselImg.style.transform = 'scale(1)';
-    carouselImg.style.transformOrigin = 'center center';
-    if (zoomBadge) zoomBadge.style.display = 'none';
-}
-
-function updateZoomView(clientX, clientY) {
-    if (currentZoom > 1) {
-        carouselImg.classList.add('zoomed');
-        const rect = carouselImg.getBoundingClientRect();
-        const xPercent = Math.max(0, Math.min(100, ((clientX - rect.left) / rect.width) * 100));
-        const yPercent = Math.max(0, Math.min(100, ((clientY - rect.top) / rect.height) * 100));
-        
-        carouselImg.style.transformOrigin = `${xPercent}% ${yPercent}%`;
-        carouselImg.style.transform = `scale(${currentZoom})`;
-        
+function applyTransform() {
+    if (currentZoom <= 1) {
+        currentZoom = 1;
+        translateX = 0;
+        translateY = 0;
+        carouselImg.style.cursor = 'zoom-in';
+        if (zoomBadge) zoomBadge.style.display = 'none';
+    } else {
+        carouselImg.style.cursor = isDragging ? 'grabbing' : 'grab';
         if (zoomBadge) {
             zoomBadge.textContent = `Zoom : ${currentZoom.toFixed(1)}x`;
             zoomBadge.style.display = 'block';
         }
-    } else {
-        resetZoom();
     }
+    carouselImg.style.transform = `translate(${translateX}px, ${translateY}px) scale(${currentZoom})`;
 }
 
-// --- GESTION SOURIS (ORDINATEUR) ---
+function resetZoom() {
+    currentZoom = 1;
+    translateX = 0;
+    translateY = 0;
+    isDragging = false;
+    initialPinchDist = null;
+    applyTransform();
+}
+
+// 1. Zoom à la molette (Ordinateur)
 carouselContainer.addEventListener('wheel', function (e) {
     if (currentImages.length === 0) return;
     e.preventDefault();
-
-    if (e.deltaY < 0) {
-        currentZoom = Math.min(maxZoom, currentZoom + zoomStep);
-    } else {
-        currentZoom = Math.max(minZoom, currentZoom - zoomStep);
-    }
-    updateZoomView(e.clientX, e.clientY);
+    const step = 0.3;
+    currentZoom = (e.deltaY < 0)
+        ? Math.min(maxZoom, currentZoom + step)
+        : Math.max(minZoom, currentZoom - step);
+    applyTransform();
 }, { passive: false });
 
-carouselImg.addEventListener('mousemove', function (e) {
+// 2. Déplacement à la souris (Ordinateur)
+carouselImg.addEventListener('mousedown', function (e) {
     if (currentZoom <= 1) return;
-    updateZoomView(e.clientX, e.clientY);
+    e.preventDefault();
+    isDragging = true;
+    hasMoved = false;
+    startX = e.clientX - translateX;
+    startY = e.clientY - translateY;
+    applyTransform();
 });
 
-carouselImg.addEventListener('click', function (e) {
-    if (currentImages.length === 0 || isPinching) return;
-    currentZoom = (currentZoom > 1) ? 1 : clickZoom;
-    updateZoomView(e.clientX, e.clientY);
+window.addEventListener('mousemove', function (e) {
+    if (!isDragging) return;
+    hasMoved = true;
+    translateX = e.clientX - startX;
+    translateY = e.clientY - startY;
+    applyTransform();
 });
 
-// --- GESTION TACTILE (SMARTPHONE & TABLETTE) ---
-function getPinchDistance(touches) {
-    return Math.hypot(
-        touches[0].clientX - touches[1].clientX,
-        touches[0].clientY - touches[1].clientY
-    );
-}
+window.addEventListener('mouseup', function () {
+    if (isDragging) {
+        isDragging = false;
+        applyTransform();
+    }
+});
 
+// 3. Clic / Tapotement simple pour zoomer à 2.5x ou revenir à 1x
+carouselImg.addEventListener('click', function () {
+    if (currentImages.length === 0 || hasMoved) {
+        hasMoved = false;
+        return;
+    }
+    currentZoom = (currentZoom > 1) ? 1 : 2.5;
+    applyTransform();
+});
+
+// 4. Tactile Smartphone : Pincement à 2 doigts + Glissement à 1 doigt
 carouselContainer.addEventListener('touchstart', function (e) {
     if (currentImages.length === 0) return;
 
     if (e.touches.length === 2) {
-        isPinching = true;
-        initialPinchDistance = getPinchDistance(e.touches);
-        initialZoomOnPinch = currentZoom;
+        e.preventDefault();
+        isDragging = false;
+        initialPinchDist = Math.hypot(
+            e.touches[0].clientX - e.touches[1].clientX,
+            e.touches[0].clientY - e.touches[1].clientY
+        );
+        initialPinchZoom = currentZoom;
+    } else if (e.touches.length === 1 && currentZoom > 1) {
+        isDragging = true;
+        hasMoved = false;
+        startX = e.touches[0].clientX - translateX;
+        startY = e.touches[0].clientY - translateY;
     }
 }, { passive: false });
 
 carouselContainer.addEventListener('touchmove', function (e) {
     if (currentImages.length === 0) return;
 
-    if (e.touches.length === 2 && initialPinchDistance !== null) {
+    if (e.touches.length === 2 && initialPinchDist !== null) {
         e.preventDefault();
-        const currentDistance = getPinchDistance(e.touches);
-        const scaleRatio = currentDistance / initialPinchDistance;
-        currentZoom = Math.max(minZoom, Math.min(maxZoom, initialZoomOnPinch * scaleRatio));
-
-        const centerX = (e.touches[0].clientX + e.touches[1].clientX) / 2;
-        const centerY = (e.touches[0].clientY + e.touches[1].clientY) / 2;
-        updateZoomView(centerX, centerY);
-
-    } else if (e.touches.length === 1 && currentZoom > 1) {
+        const dist = Math.hypot(
+            e.touches[0].clientX - e.touches[1].clientX,
+            e.touches[0].clientY - e.touches[1].clientY
+        );
+        currentZoom = Math.max(minZoom, Math.min(maxZoom, initialPinchZoom * (dist / initialPinchDist)));
+        applyTransform();
+    } else if (e.touches.length === 1 && isDragging && currentZoom > 1) {
         e.preventDefault();
-        updateZoomView(e.touches[0].clientX, e.touches[0].clientY);
+        hasMoved = true;
+        translateX = e.touches[0].clientX - startX;
+        translateY = e.touches[0].clientY - startY;
+        applyTransform();
     }
 }, { passive: false });
 
 carouselContainer.addEventListener('touchend', function (e) {
     if (e.touches.length < 2) {
-        initialPinchDistance = null;
-        // Laisse un court délai avant de réautoriser le tapotement simple
-        setTimeout(() => { isPinching = false; }, 200);
+        initialPinchDist = null;
+    }
+    if (e.touches.length === 0) {
+        isDragging = false;
     }
 });
 
