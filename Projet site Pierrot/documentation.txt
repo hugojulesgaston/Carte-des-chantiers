@@ -1,0 +1,49 @@
+Après mise à jour du fichier Excel "fichier données de test pour site Pierrot.xlsx", l'enregistrer sous "points.csv" avec encodage UTF-8 
+Puis déposer ce nouveau fichier à la racine du site. Evidemment, il faut créer la page de détail si elle est prévue pour le débranchement après click.
+
+
+Structure du fichier
+
+lat		Latitude à relever dans GoogleMap
+lon		Longitude à relever dans GoogleMap
+forme		Forme de la balise (voir détail ci-dessous)
+couleur		Couleur de la balise (voir détail ci-dessous)
+infobulle	Texte à afficher lorsqu'on survole la balise
+lien		URL externe ou nom de la page interne à afficher après click sur la balise
+
+
+Formes possibles (cercle par défaut si vide)
+
+cercle 
+carre
+etoile
+triangle
+hexagone
+losange
+pin
+etoile
+
+
+Couleur			Code à mettre dans le CSV	Rendu visuel
+
+Rouge corail		#e74c3c				Rouge vif, idéal pour les alertes ou sièges
+Bleu océan		#3498db				Bleu doux et très lisible
+Bleu nuit		#2c3e50				Très sobre, presque noir
+Vert émeraude		#2ecc71				Vert franc et moderne
+Vert sapin		#27ae60				Vert plus foncé et contrasté
+Jaune soleil		#f1c40f				Jaune soutenu (visible sur fond blanc)
+Orange carotte		#e67e22				Orange chaleureux
+Violet améthyste	#9b59b6				Violet équilibré
+Turquoise		#1abc9c				Entre le bleu et le vert
+Gris ardoise		#7f8c8d				Neutre, utile pour les points inactifs
+
+
+Balise SVG	Forme			Utilisation principale
+
+<circle>	Cercle			Point standard
+<rect>		Rectangle / Carré	Peut avoir des coins arrondis (rx, ry)
+<ellipse>	Ellipse			Cercle étiré
+<polygon>	Polygone fermé		Triangle, losange, étoile, hexagone...
+<polyline>	Ligne brisée ouverte	Graphiques, tracés
+<line>		Segment de droite	Séparateurs
+<path>		Tracé libre		Courbes complexes, gouttes (pins GPS), icônes
