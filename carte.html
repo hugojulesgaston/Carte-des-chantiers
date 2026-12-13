@@ -68,6 +68,7 @@
             overflow: hidden;
             background-color: #111;
         }
+        /* Zone de texte permanente à gauche */
         .modal-description {
             width: 340px;
             min-width: 260px;
@@ -78,8 +79,28 @@
             font-size: 15px;
             line-height: 1.6;
             border-right: 1px solid #cbd5e1;
-            white-space: pre-line;
         }
+
+        /* Espacement des paragraphes */
+        .modal-description p {
+            margin: 0 0 16px 0;
+        }
+        .modal-description p:last-child {
+            margin-bottom: 0;
+        }
+
+        /* Lettrine : capitale de corps x2 à chaque début de paragraphe */
+        .modal-description p::first-letter {
+            font-size: 2em;          /* Corps x2 (30px pour un texte de 15px) */
+            text-transform: uppercase; /* Force en capitale */
+            font-weight: bold;
+            color: #1abc9c;          /* Touche de couleur (ou #2c3e50 pour rester sobre) */
+            float: left;             /* Fait flotter la lettrine sur 2 lignes */
+            line-height: 0.85;
+            margin-right: 6px;
+            margin-top: 3px;
+        }
+
          .carousel-container {
             flex: 1;
             position: relative; /* Indispensable pour positionner les flèches */
