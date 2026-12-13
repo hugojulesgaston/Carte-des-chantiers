@@ -137,6 +137,23 @@ function openCarouselModal(infobulle, id, pref) {
 
     const cleanId = id.trim();
 
+    // Fonction interne pour découper le texte en paragraphes <p>
+    function afficherTexteFormate(texteBrut) {
+        modalDesc.innerHTML = ''; // Vide la zone
+        const paragraphes = texteBrut.split(/\r?\n/).filter(ligne => ligne.trim() !== '');
+
+        if (paragraphes.length === 0) {
+            modalDesc.innerHTML = '<p>Aucune description disponible pour ce point.</p>';
+            return;
+        }
+
+        paragraphes.forEach(ligne => {
+            const p = document.createElement('p');
+            p.textContent = ligne.trim();
+            modalDesc.appendChild(p);
+        });
+    }
+
     // Chargement du texte depuis texte/ID.txt
     fetch(`texte/${cleanId}.txt`)
         .then(response => {
@@ -144,11 +161,12 @@ function openCarouselModal(infobulle, id, pref) {
             return response.text();
         })
         .then(textData => {
-            modalDesc.textContent = textData;
+            afficherTexteFormate(textData);
         })
         .catch(() => {
-            modalDesc.textContent = 'Aucune description disponible pour ce point.';
+            modalDesc.innerHTML = '<p>Aucune description disponible pour ce point.</p>';
         });
+
 
     // Chargement séquentiel des photos depuis images/ID/
     const folderPath = `images/${cleanId}`;
