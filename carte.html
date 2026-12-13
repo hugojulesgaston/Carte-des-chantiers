@@ -106,7 +106,21 @@
             cursor: zoom-out;
             transition: none; /* Fluide lors du mouvement de souris */
         }
-        .carousel-btn {
+        .zoom-badge {
+            display: none; /* Caché tant que le zoom est à 1x */
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            background: rgba(26, 188, 156, 0.9);
+            color: white;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: bold;
+            z-index: 20;
+            pointer-events: none; /* Ne gêne pas le clic ou la molette */
+        }
+		.carousel-btn {
             position: absolute;
             top: 50%;
             transform: translateY(-50%);
