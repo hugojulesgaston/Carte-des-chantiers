@@ -234,41 +234,63 @@ document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape') closeModal();
     }
 });
-// --- 6. GESTION DU ZOOM DANS LE CADRE DU CARROUSEL ---
-let isZoomed = false;
-const zoomFactor = 2.2; // Niveau de grossissement (2.2x)
+// --- 6. GESTION DU ZOOM PROGRESSIF (MOLETTE + CLIC) ---
+let currentZoom = 1;
+const minZoom = 1;
+const maxZoom = 4;
 
 function resetZoom() {
-    isZoomed = false;
+    currentZoom = 1;
     carouselImg.classList.remove('zoomed');
     carouselImg.style.transform = 'scale(1)';
     carouselImg.style.transformOrigin = 'center center';
 }
 
-// Clic sur l'image pour activer / désactiver le zoom
-carouselImg.addEventListener('click', function (e) {
-    if (currentImages.length === 0) return;
-    isZoomed = !isZoomed;
-
-    if (isZoomed) {
+function applyZoom(e) {
+    if (currentZoom > 1) {
         carouselImg.classList.add('zoomed');
-        moveZoom(e); // Centre immédiatement le zoom sur l'endroit cliqué
-        carouselImg.style.transform = `scale(${zoomFactor})`;
+        moveZoom(e);
+        carouselImg.style.transform = `scale(${currentZoom})`;
     } else {
         resetZoom();
     }
+}
+
+// Zoom progressif avec la molette de la souris
+const carouselContainer = document.querySelector('.carousel-container');
+carouselContainer.addEventListener('wheel', function (e) {
+    if (currentImages.length === 0) return;
+    e.preventDefault(); // Empêche le défilement de la page derrière la modale
+
+    // Sens de la molette : vers le haut (deltaY < 0) = zoomer, vers le bas = dézoomer
+    const zoomStep = 0.25;
+    if (e.deltaY < 0) {
+        currentZoom = Math.min(maxZoom, currentZoom + zoomStep);
+    } else {
+        currentZoom = Math.max(minZoom, currentZoom - zoomStep);
+    }
+
+    applyZoom(e);
+}, { passive: false });
+
+// Clic simple pour basculer rapidement entre 1x et 2.2x (ou remettre à 1x si déjà zoomé)
+carouselImg.addEventListener('click', function (e) {
+    if (currentImages.length === 0) return;
+    currentZoom = (currentZoom > 1) ? 1 : 2.2;
+    applyZoom(e);
 });
 
 // Déplacement de la vue à la souris quand l'image est zoomée
 carouselImg.addEventListener('mousemove', function (e) {
-    if (!isZoomed) return;
+    if (currentZoom <= 1) return;
     moveZoom(e);
 });
 
 function moveZoom(e) {
     const rect = carouselImg.getBoundingClientRect();
-    // Calcule la position relative de la souris en pourcentage (0% à 100%)
-    const xPercent = ((e.clientX - rect.left) / rect.width) * 100;
-    const yPercent = ((e.clientY - rect.top) / rect.height) * 100;
+    // Calcule la position relative de la souris dans le cadre (limitée entre 0% et 100%)
+    const xPercent = Math.max(0, Math.min(100, ((e.clientX - rect.left) / rect.width) * 100));
+    const yPercent = Math.max(0, Math.min(100, ((e.clientY - rect.top) / rect.height) * 100));
     carouselImg.style.transformOrigin = `${xPercent}% ${yPercent}%`;
 }
+
