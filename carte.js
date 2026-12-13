@@ -230,3 +230,41 @@ document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape') closeModal();
     }
 });
+// --- 6. GESTION DU ZOOM DANS LE CADRE DU CARROUSEL ---
+let isZoomed = false;
+const zoomFactor = 2.2; // Niveau de grossissement (2.2x)
+
+function resetZoom() {
+    isZoomed = false;
+    carouselImg.classList.remove('zoomed');
+    carouselImg.style.transform = 'scale(1)';
+    carouselImg.style.transformOrigin = 'center center';
+}
+
+// Clic sur l'image pour activer / désactiver le zoom
+carouselImg.addEventListener('click', function (e) {
+    if (currentImages.length === 0) return;
+    isZoomed = !isZoomed;
+
+    if (isZoomed) {
+        carouselImg.classList.add('zoomed');
+        moveZoom(e); // Centre immédiatement le zoom sur l'endroit cliqué
+        carouselImg.style.transform = `scale(${zoomFactor})`;
+    } else {
+        resetZoom();
+    }
+});
+
+// Déplacement de la vue à la souris quand l'image est zoomée
+carouselImg.addEventListener('mousemove', function (e) {
+    if (!isZoomed) return;
+    moveZoom(e);
+});
+
+function moveZoom(e) {
+    const rect = carouselImg.getBoundingClientRect();
+    // Calcule la position relative de la souris en pourcentage (0% à 100%)
+    const xPercent = ((e.clientX - rect.left) / rect.width) * 100;
+    const yPercent = ((e.clientY - rect.top) / rect.height) * 100;
+    carouselImg.style.transformOrigin = `${xPercent}% ${yPercent}%`;
+}
