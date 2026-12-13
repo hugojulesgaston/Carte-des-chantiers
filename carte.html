@@ -80,9 +80,9 @@
             border-right: 1px solid #cbd5e1;
             white-space: pre-line;
         }
-        .carousel-container {
+         .carousel-container {
             flex: 1;
-            position: relative;
+            position: relative; /* Indispensable pour positionner les flèches */
             display: flex;
             align-items: center;
             justify-content: center;
@@ -97,14 +97,14 @@
             border-radius: 4px;
             box-shadow: 0 4px 15px rgba(0,0,0,0.5);
             cursor: zoom-in;
-            transition: transform 0.2s ease-out;
+            transition: transform 0.15s ease-out;
             transform-origin: center center;
             user-select: none;
+            z-index: 1; /* L'image reste en arrière-plan */
         }
-
         .carousel-image.zoomed {
             cursor: zoom-out;
-            transition: none; /* Déplacement instantané au mouvement de la souris */
+            transition: none; /* Fluide lors du mouvement de souris */
         }
         .carousel-btn {
             position: absolute;
@@ -119,7 +119,7 @@
             border-radius: 50%;
             transition: background 0.2s;
             user-select: none;
-			z-index: 20; /* Garde les flèches toujours au-dessus de l'image zoomée */
+            z-index: 20; /* Toujours au-dessus de l'image zoomée */
         }
         .carousel-btn:hover {
             background: #1abc9c;
@@ -134,7 +134,7 @@
             padding: 5px 14px;
             border-radius: 20px;
             font-size: 14px;
-			z-index: 20; /* Garde les flèches toujours au-dessus de l'image zoomée */
+            z-index: 20;
         }
         @media (max-width: 768px) {
 			.modal-content {
