@@ -96,6 +96,15 @@
             object-fit: contain;
             border-radius: 4px;
             box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+            cursor: zoom-in;
+            transition: transform 0.2s ease-out;
+            transform-origin: center center;
+            user-select: none;
+        }
+
+        .carousel-image.zoomed {
+            cursor: zoom-out;
+            transition: none; /* Déplacement instantané au mouvement de la souris */
         }
         .carousel-btn {
             position: absolute;
