@@ -240,7 +240,7 @@ const zoomBadge = document.getElementById('zoom-badge');
 
 let currentZoom = 1;
 const minZoom = 1;
-const maxZoom = 5;      // Facteur de zoom maximum (ex: 5x)
+const maxZoom = 6;      // Facteur de zoom maximum (ex: 5x)
 const zoomStep = 0.25;  // Pas de zoom à chaque cran de molette
 const clickZoom = 2.5;  // Facteur de zoom au clic rapide
 
