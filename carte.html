@@ -119,6 +119,7 @@
             border-radius: 50%;
             transition: background 0.2s;
             user-select: none;
+			z-index: 20; /* Garde les flèches toujours au-dessus de l'image zoomée */
         }
         .carousel-btn:hover {
             background: #1abc9c;
@@ -133,6 +134,7 @@
             padding: 5px 14px;
             border-radius: 20px;
             font-size: 14px;
+			z-index: 20; /* Garde les flèches toujours au-dessus de l'image zoomée */
         }
         @media (max-width: 768px) {
 			.modal-content {
