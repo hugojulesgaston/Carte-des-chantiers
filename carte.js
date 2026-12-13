@@ -235,16 +235,21 @@ document.addEventListener('keydown', (e) => {
     }
 });
 
-// --- 6. ZOOM PROGRESSIF À LA MOLETTE + CLIC ---
+// --- 6. ZOOM PROGRESSIF À LA MOLETTE + BADGE DE FACTEUR DE ZOOM ---
+const zoomBadge = document.getElementById('zoom-badge');
+
 let currentZoom = 1;
 const minZoom = 1;
-const maxZoom = 4;
+const maxZoom = 5;      // Facteur de zoom maximum (ex: 5x)
+const zoomStep = 0.25;  // Pas de zoom à chaque cran de molette
+const clickZoom = 2.5;  // Facteur de zoom au clic rapide
 
 function resetZoom() {
     currentZoom = 1;
     carouselImg.classList.remove('zoomed');
     carouselImg.style.transform = 'scale(1)';
     carouselImg.style.transformOrigin = 'center center';
+    if (zoomBadge) zoomBadge.style.display = 'none';
 }
 
 function updateZoomView(e) {
@@ -256,37 +261,38 @@ function updateZoomView(e) {
         
         carouselImg.style.transformOrigin = `${xPercent}% ${yPercent}%`;
         carouselImg.style.transform = `scale(${currentZoom})`;
-        carouselCounter.textContent = `${currentIndex + 1} / ${currentImages.length} (Zoom : ${currentZoom.toFixed(1)}x)`;
+        
+        // Affiche le facteur de zoom en temps réel
+        if (zoomBadge) {
+            zoomBadge.textContent = `Zoom : ${currentZoom.toFixed(2)}x`;
+            zoomBadge.style.display = 'block';
+        }
     } else {
         resetZoom();
-        if (currentImages.length > 0) {
-            carouselCounter.textContent = `${currentIndex + 1} / ${currentImages.length}`;
-        }
     }
 }
 
-// Événement molette directement sur l'image et son cadre
+// Molette de la souris
 document.querySelector('.carousel-container').addEventListener('wheel', function (e) {
     if (currentImages.length === 0) return;
-    e.preventDefault(); // Bloque le scroll de la page
+    e.preventDefault();
 
-    const zoomStep = 0.3; // Vitesse de zoom
     if (e.deltaY < 0) {
-        currentZoom = Math.min(maxZoom, currentZoom + zoomStep); // Molette haut = zoom
+        currentZoom = Math.min(maxZoom, currentZoom + zoomStep);
     } else {
-        currentZoom = Math.max(minZoom, currentZoom - zoomStep); // Molette bas = dézoom
+        currentZoom = Math.max(minZoom, currentZoom - zoomStep);
     }
     updateZoomView(e);
 }, { passive: false });
 
-// Clic simple pour zoomer à 2.5x ou réinitialiser à 1x
+// Clic simple sur l'image
 carouselImg.addEventListener('click', function (e) {
     if (currentImages.length === 0) return;
-    currentZoom = (currentZoom > 1) ? 1 : 2.5;
+    currentZoom = (currentZoom > 1) ? 1 : clickZoom;
     updateZoomView(e);
 });
 
-// Déplacement à la souris quand zoomé
+// Déplacement de la vue à la souris
 carouselImg.addEventListener('mousemove', function (e) {
     if (currentZoom <= 1) return;
     const rect = carouselImg.getBoundingClientRect();
