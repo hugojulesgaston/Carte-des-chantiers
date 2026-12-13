@@ -235,14 +235,19 @@ document.addEventListener('keydown', (e) => {
     }
 });
 
-// --- 6. ZOOM PROGRESSIF À LA MOLETTE + BADGE DE FACTEUR DE ZOOM ---
+// --- 6 & 7. ZOOM UNIVERSEL (SOURIS + TACTILE SMARTPHONE) ---
+const carouselContainer = document.querySelector('.carousel-container');
 const zoomBadge = document.getElementById('zoom-badge');
 
 let currentZoom = 1;
 const minZoom = 1;
-const maxZoom = 6;      // Facteur de zoom maximum (ex: 5x)
-const zoomStep = 0.25;  // Pas de zoom à chaque cran de molette
-const clickZoom = 2.5;  // Facteur de zoom au clic rapide
+const maxZoom = 5;
+const zoomStep = 0.25;
+const clickZoom = 2.5;
+
+let initialPinchDistance = null;
+let initialZoomOnPinch = 1;
+let isPinching = false; // Empêche le clic automatique à la fin d'un pincement
 
 function resetZoom() {
     currentZoom = 1;
@@ -252,19 +257,18 @@ function resetZoom() {
     if (zoomBadge) zoomBadge.style.display = 'none';
 }
 
-function updateZoomView(e) {
+function updateZoomView(clientX, clientY) {
     if (currentZoom > 1) {
         carouselImg.classList.add('zoomed');
         const rect = carouselImg.getBoundingClientRect();
-        const xPercent = Math.max(0, Math.min(100, ((e.clientX - rect.left) / rect.width) * 100));
-        const yPercent = Math.max(0, Math.min(100, ((e.clientY - rect.top) / rect.height) * 100));
+        const xPercent = Math.max(0, Math.min(100, ((clientX - rect.left) / rect.width) * 100));
+        const yPercent = Math.max(0, Math.min(100, ((clientY - rect.top) / rect.height) * 100));
         
         carouselImg.style.transformOrigin = `${xPercent}% ${yPercent}%`;
         carouselImg.style.transform = `scale(${currentZoom})`;
         
-        // Affiche le facteur de zoom en temps réel
         if (zoomBadge) {
-            zoomBadge.textContent = `Zoom : ${currentZoom.toFixed(2)}x`;
+            zoomBadge.textContent = `Zoom : ${currentZoom.toFixed(1)}x`;
             zoomBadge.style.display = 'block';
         }
     } else {
@@ -272,8 +276,8 @@ function updateZoomView(e) {
     }
 }
 
-// Molette de la souris
-document.querySelector('.carousel-container').addEventListener('wheel', function (e) {
+// --- GESTION SOURIS (ORDINATEUR) ---
+carouselContainer.addEventListener('wheel', function (e) {
     if (currentImages.length === 0) return;
     e.preventDefault();
 
@@ -282,49 +286,33 @@ document.querySelector('.carousel-container').addEventListener('wheel', function
     } else {
         currentZoom = Math.max(minZoom, currentZoom - zoomStep);
     }
-    updateZoomView(e);
+    updateZoomView(e.clientX, e.clientY);
 }, { passive: false });
 
-// Clic simple sur l'image
-carouselImg.addEventListener('click', function (e) {
-    if (currentImages.length === 0) return;
-    currentZoom = (currentZoom > 1) ? 1 : clickZoom;
-    updateZoomView(e);
-});
-
-// Déplacement de la vue à la souris
 carouselImg.addEventListener('mousemove', function (e) {
     if (currentZoom <= 1) return;
-    const rect = carouselImg.getBoundingClientRect();
-    const xPercent = Math.max(0, Math.min(100, ((e.clientX - rect.left) / rect.width) * 100));
-    const yPercent = Math.max(0, Math.min(100, ((e.clientY - rect.top) / rect.height) * 100));
-    carouselImg.style.transformOrigin = `${xPercent}% ${yPercent}%`;
+    updateZoomView(e.clientX, e.clientY);
 });
 
-// --- 7. GESTION TACTILE SUR SMARTPHONE (PINCEMENT 2 DOIGTS + GLISSEMENT 1 DOIGT) ---
-let initialPinchDistance = null;
-let initialZoomOnPinch = 1;
+carouselImg.addEventListener('click', function (e) {
+    if (currentImages.length === 0 || isPinching) return;
+    currentZoom = (currentZoom > 1) ? 1 : clickZoom;
+    updateZoomView(e.clientX, e.clientY);
+});
 
-// Calcule la distance entre deux doigts sur l'écran
+// --- GESTION TACTILE (SMARTPHONE & TABLETTE) ---
 function getPinchDistance(touches) {
-    const dx = touches[0].clientX - touches[1].clientX;
-    const dy = touches[0].clientY - touches[1].clientY;
-    return Math.hypot(dx, dy);
-}
-
-// Calcule le point central entre les deux doigts
-function getPinchCenter(touches) {
-    return {
-        clientX: (touches[0].clientX + touches[1].clientX) / 2,
-        clientY: (touches[0].clientY + touches[1].clientY) / 2
-    };
+    return Math.hypot(
+        touches[0].clientX - touches[1].clientX,
+        touches[0].clientY - touches[1].clientY
+    );
 }
 
 carouselContainer.addEventListener('touchstart', function (e) {
     if (currentImages.length === 0) return;
 
     if (e.touches.length === 2) {
-        // Début du pincement à 2 doigts
+        isPinching = true;
         initialPinchDistance = getPinchDistance(e.touches);
         initialZoomOnPinch = currentZoom;
     }
@@ -334,29 +322,26 @@ carouselContainer.addEventListener('touchmove', function (e) {
     if (currentImages.length === 0) return;
 
     if (e.touches.length === 2 && initialPinchDistance !== null) {
-        // Pincement à 2 doigts pour zoomer / dézoomer
         e.preventDefault();
         const currentDistance = getPinchDistance(e.touches);
         const scaleRatio = currentDistance / initialPinchDistance;
-        
         currentZoom = Math.max(minZoom, Math.min(maxZoom, initialZoomOnPinch * scaleRatio));
-        const centerPoint = getPinchCenter(e.touches);
-        updateZoomView(centerPoint);
+
+        const centerX = (e.touches[0].clientX + e.touches[1].clientX) / 2;
+        const centerY = (e.touches[0].clientY + e.touches[1].clientY) / 2;
+        updateZoomView(centerX, centerY);
 
     } else if (e.touches.length === 1 && currentZoom > 1) {
-        // Glissement à 1 doigt pour explorer l'image quand elle est déjà zoomée
         e.preventDefault();
-        const touch = e.touches[0];
-        const rect = carouselImg.getBoundingClientRect();
-        const xPercent = Math.max(0, Math.min(100, ((touch.clientX - rect.left) / rect.width) * 100));
-        const yPercent = Math.max(0, Math.min(100, ((touch.clientY - rect.top) / rect.height) * 100));
-        carouselImg.style.transformOrigin = `${xPercent}% ${yPercent}%`;
+        updateZoomView(e.touches[0].clientX, e.touches[0].clientY);
     }
 }, { passive: false });
 
 carouselContainer.addEventListener('touchend', function (e) {
     if (e.touches.length < 2) {
         initialPinchDistance = null;
+        // Laisse un court délai avant de réautoriser le tapotement simple
+        setTimeout(() => { isPinching = false; }, 200);
     }
 });
 
