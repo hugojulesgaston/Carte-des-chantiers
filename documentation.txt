@@ -1,7 +1,7 @@
 Pour ajouter un chantier, il suffit de le créer dans le fichier Excel "fichier données de test pour site Pierrot.xlsx". Enregistrer puis faire un enregistrer sous "points.csv" (choisir type texte brut avec délimiteurs) avec encodage UTF-8 
 Créer la page de texte de description du chantier (avec le bloc note, pas word!) qui sera affiché avec le diaporama. Le nommer x.txt (où x est le numéro du chantier). Pour faire apparaître une lettrine au début du paragraphe suivant, il suffit de passer deux fois à la ligne.
 Choisir les photos qui alimenteront le carrousel et les renommer pour définir l'ordre d'affichage : 1.jpg, 2.jpg, 3.jpg, etc.
-Remplacer le fichier points.csv à la racine du site pour le nouveau créé. 
+Remplacer le fichier points.csv à la racine du site par le nouveau créé. 
 Déposer le fichier x.txt dans le répertoire /texte
 Déposer les fichiers photos dans le répertoire /images/x (où x est bien entendu le numéro du chantier)
 
